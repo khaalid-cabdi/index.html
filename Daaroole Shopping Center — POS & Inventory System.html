@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="so" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Daaroole POS" />
+  <title>Daaroole Shopping Center — POS & Maamulka Bakhaarka</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            obsidian: '#070b14',
+            slatecard: '#0f172a'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.08), transparent 40%);
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    /* Splash Screen Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+    @keyframes shimmerSweep {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes progressLoad {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    .splash-logo-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    .shimmer-title {
+      background: linear-gradient(90deg, #34d399 0%, #60a5fa 35%, #fbbf24 65%, #34d399 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerSweep 4s linear infinite;
+    }
+    .splash-bar-fill {
+      animation: progressLoad 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 999px; }
+
+    /* Print Styling for Wholesale Receipts */
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+      .no-print, header, nav, main, #toastContainer, #splashScreen { display: none !important; }
+      #receiptModal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #receiptModalBox {
+        box-shadow: none !important;
+        border: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      #receiptModalBox * { color: #000000 !important; border-color: #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- ==================== 1. ANIMATED WELCOME SPLASH SCREEN ==================== -->
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-[#050811] flex flex-col items-center justify-center p-6 text-center transition-all duration-500">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl"></div>
+      <div class="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-blue-500/15 blur-3xl"></div>
+    </div>
+
+    <div class="relative z-10 max-w-md w-full space-y-6 flex flex-col items-center">
+      <!-- Center Emblem -->
+      <div class="splash-logo-float w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-600 to-blue-600 p-0.5 shadow-2xl shadow-emerald-500/30">
+        <div class="w-full h-full rounded-[22px] bg-slate-950/90 flex items-center justify-center">
+          <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Welcome Heading -->
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold tracking-wide uppercase">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Hargeisa • Smart Retail & Wholesale
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight shimmer-title leading-tight">
+          Welcome Daaroole Shopping Center
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-sm mx-auto leading-relaxed">
+          Nidaamka Casriga ah ee Maamulka Iibka, Bakhaarka, Sarrifka & Amniga Xogta Dukaanka.
+        </p>
+      </div>
+
+      <!-- Loading Progress & Enter Action -->
+      <div class="w-full max-w-xs space-y-3 pt-2">
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-blue-500 splash-bar-fill"></div>
+        </div>
+        <button type="button" onclick="dismissSplash()"
+          class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-xl shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+          <span>Gal Dukaanka (Enter Dashboard)</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="switchTab('home')" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-600/25 shrink-0 hover:scale-105 transition">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </button>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Daaroole Shopping Center</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Hargeisa</span>
+          </div>
+          <p class="text-[11px] text-slate-400">17 Nooc (<span id="headerTotalStock">873</span> PC) • Tafaariiq &lt;12 PC | Jumlad ≥12 PC</p>
+        </div>
+      </div>
+
+      <!-- FX Rate, Security Lock Button & App Guide -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
+          <span class="text-xs font-semibold text-slate-400">$1 =</span>
+          <input id="globalFxInput" type="number" min="1" step="50" value="11900"
+            class="w-16 sm:w-20 bg-transparent font-mono text-xs sm:text-sm font-bold text-emerald-400 focus:outline-none text-right" />
+          <span class="text-[11px] font-semibold text-slate-400">SLSH</span>
+        </div>
+
+        <!-- Admin Security Lock Toggle -->
+        <button type="button" id="securityStatusBtn" onclick="handleSecurityButtonClick()"
+          class="px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 bg-rose-500/15 border-rose-500/40 text-rose-300 hover:bg-rose-500/25">
+          <svg id="securityLockIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="securityStatusText" class="hidden sm:inline">Admin Xidhan</span>
+        </button>
+
+        <button type="button" onclick="openAppInstallGuide()" title="Ku dar shaashadda telefoonka"
+          class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition flex items-center gap-1 text-xs font-semibold">
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav class="hidden md:block border-t border-slate-800/70 bg-slate-950/40">
+      <div class="max-w-7xl mx-auto px-4 flex items-center gap-2 py-2">
+        <button type="button" data-tab="home" class="nav-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+          <span>1. Qaybaha Alaabta (Dashboard)</span>
+        </button>
+        <button type="button" data-tab="pos" class="nav-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 transition flex items-center gap-2">
+          <span>2. POS & Iibka Tooska ah</span>
+        </button>
+        <button type="button" data-tab="inventory" class="nav-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 transition flex items-center gap-2">
+          <span>3. Bakhaarka & Alaab Cusub</span>
+        </button>
+        <button type="button" data-tab="debts" class="nav-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 transition flex items-center gap-2">
+          <span>4. Deymaha</span>
+          <span id="navDebtBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/20 text-rose-400 hidden">0</span>
+        </button>
+        <button type="button" data-tab="reports" class="nav-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 transition flex items-center gap-2">
+          <span>5. Warbixin & Amni</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-7xl mx-auto px-4 pt-4">
+
+    <!-- ==================== TAB 1: CATEGORY SELECTION DASHBOARD (SHOWCASE) ==================== -->
+    <section id="tab-home" class="tab-view space-y-5">
+      <!-- Hero Banner inside Dashboard -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-emerald-500/20 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+          <div class="space-y-1.5">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Daaroole Shopping Center • Hargeisa
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Dooro Qaybta Alaabta Aad Rabto Inaad Eegto Ama Iibiso</h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
+              Taabo mid ka mid ah qaybaha hoose si aad u aragto xogta kooban (Showcase) ee alaabta yaalla, tirada xabbooyinka, iyo qiimahooda, ka dibna toos ugu gal POS-ka.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="jumpToPosCategory('ALL')"
+              class="px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs font-extrabold text-white shadow-lg shadow-emerald-600/25 transition">
+              Toos u Gal POS-ka Iibka →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Cards Grid -->
+      <div id="categoryShowcaseCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Quick Store Snapshot Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-emerald-500">
+          <div class="text-xs text-slate-400">Wadarta Bakhaarka Yaalla</div>
+          <div id="homeStatTotalStock" class="font-mono text-xl font-black text-white mt-1">873 PC</div>
+          <div class="text-[11px] text-emerald-400 mt-0.5">17 nooc oo diyaar ah</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-cyan-500">
+          <div class="text-xs text-slate-400">Iibka Tafaariiqda (&lt; 12 PC)</div>
+          <div id="homeStatTaf" class="font-mono text-xl font-black text-white mt-1">0 SLSH</div>
+          <div class="text-[11px] text-cyan-400 mt-0.5">Label toos ah (Rasiid la'aan)</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-indigo-500">
+          <div class="text-xs text-slate-400">Iibka Jumlada (≥ 12 PC)</div>
+          <div id="homeStatJml" class="font-mono text-xl font-black text-white mt-1">0 SLSH</div>
+          <div class="text-[11px] text-indigo-400 mt-0.5">Rasiid rasmi ah</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-rose-500">
+          <div class="text-xs text-slate-400">Deymaha Maqan</div>
+          <div id="homeStatDebts" class="font-mono text-xl font-black text-rose-400 mt-1">0 SLSH</div>
+          <div id="homeStatDebtCount" class="text-[11px] text-slate-400 mt-0.5">0 macmiil</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: POS & IIBKA ==================== -->
+    <section id="tab-pos" class="tab-view hidden space-y-4">
+      <!-- Top Mini KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-panel rounded-2xl p-3.5 border-l-4 border-l-cyan-500">
+          <div class="text-[11px] font-medium text-slate-400">Tafaariiq (&lt; 12 PC)</div>
+          <div id="posStatTaf" class="font-mono text-base sm:text-lg font-extrabold text-white mt-0.5">0 SLSH</div>
+          <div id="posStatTafCount" class="text-[11px] text-cyan-400">0 iib (Label toos ah)</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3.5 border-l-4 border-l-indigo-500">
+          <div class="text-[11px] font-medium text-slate-400">Jumlad (≥ 12 PC)</div>
+          <div id="posStatJml" class="font-mono text-base sm:text-lg font-extrabold text-white mt-0.5">0 SLSH</div>
+          <div id="posStatJmlCount" class="text-[11px] text-indigo-400">0 rasiid rasmi ah</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3.5 border-l-4 border-l-emerald-500">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-slate-400">Faa'iidada Saafiga ah</span>
+            <span class="text-[10px] text-slate-500" id="profitLockHint">🔒 Admin</span>
+          </div>
+          <div id="posStatProfit" class="font-mono text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">••••••</div>
+          <div class="text-[11px] text-slate-400">Faa'iidada dukaanka</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3.5 border-l-4 border-l-rose-500">
+          <div class="text-[11px] font-medium text-slate-400">Deymaha Maqan</div>
+          <div id="posStatDebts" class="font-mono text-base sm:text-lg font-extrabold text-rose-400 mt-0.5">0 SLSH</div>
+          <div id="posStatDebtCount" class="text-[11px] text-slate-400">0 macmiil oo aan bixin</div>
+        </div>
+      </div>
+
+      <!-- POS Grid: Product Catalog (Left) + Active Cart (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- Catalog Column (7 cols) -->
+        <div class="lg:col-span-7 glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="switchTab('home')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">
+                ← Qaybaha
+              </button>
+              <h2 class="text-sm font-bold text-white">Alaabta Daaroole (Taabo si aad u iibiso)</h2>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-cat="ALL" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">
+              Dhammaan (17)
+            </button>
+            <button type="button" data-cat="Cabitaan & Sharaab" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+              Cabitaan & Sharaab
+            </button>
+            <button type="button" data-cat="Biyo" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-cyan-300 hover:bg-slate-700 transition">
+              Biyo
+            </button>
+            <button type="button" data-cat="Buskud" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-orange-300 hover:bg-slate-700 transition">
+              Buskud
+            </button>
+            <button type="button" data-cat="Sigaar & Tubako" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-amber-300 hover:bg-slate-700 transition">
+              Sigaar & Tubako
+            </button>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative">
+            <input id="posSearchInput" type="text" placeholder="Raadi: Besal, Royal, Shamlaa, Ufare, Coca, Juniyer, Biyo, Buskul..."
+              class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- Product Cards Grid -->
+          <div id="posProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Cart & Checkout Column (5 cols) -->
+        <div class="lg:col-span-5 glass-panel rounded-2xl p-4 space-y-4 sticky top-28">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-sm font-bold text-white">Gaariga Iibka (Cart)</h2>
+              <p class="text-[11px] text-slate-400">Sigaarka: 1 Baket = 20 PC</p>
+            </div>
+            <button type="button" id="clearCartBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-400 transition">
+              Nadiifi
+            </button>
+          </div>
+
+          <!-- Cart Items List -->
+          <div id="posCartContainer" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+
+          <!-- Retail vs Wholesale Selector -->
+          <div class="border-t border-slate-800 pt-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">Nooca Iibka:</span>
+              <span id="saleModeBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                Auto: Tafaariiq (Label)
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-mode="AUTO" class="sale-mode-btn py-2 px-2 rounded-xl text-[11px] font-bold bg-cyan-600 text-white border border-cyan-500 transition">
+                Auto (&lt;12 / ≥12)
+              </button>
+              <button type="button" data-mode="TAF" class="sale-mode-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-600 transition">
+                Tafaariiq (Label)
+              </button>
+              <button type="button" data-mode="JML" class="sale-mode-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-600 transition">
+                Jumlad (Rasiid)
+              </button>
+            </div>
+          </div>
+
+          <!-- Payment & Customer -->
+          <div class="border-t border-slate-800 pt-3 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Habka Lacagta</label>
+                <select id="posPayMethod" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+                  <option value="Zaad">Zaad</option>
+                  <option value="eDahab">eDahab</option>
+                  <option value="Kaash">Kaash</option>
+                  <option value="Deyn">Deyn (Credit)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Qiimo Dhimis (SLSH)</label>
+                <input id="posDiscountInput" type="number" min="0" step="100" value="0"
+                  class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs font-bold text-amber-400 focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Magaca & Taleefanka Macmiilka (Qasab haddii ay Deyn tahay)</label>
+              <input id="posCustomerInput" type="text" placeholder="Tusaale: Axmed Cali - 0634000000"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Totals Box -->
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-1.5">
+            <div class="flex justify-between text-xs text-slate-400">
+              <span>Wadarta Xabbooyinka:</span>
+              <span id="cartTotalPcs" class="font-mono font-bold text-white">0 PC</span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-400">
+              <span>Qiimo Dhimis:</span>
+              <span id="cartDiscountTxt" class="font-mono text-amber-400">-0 SLSH</span>
+            </div>
+            <div class="flex justify-between items-baseline pt-1 border-t border-slate-800">
+              <span class="text-xs font-bold text-slate-200">Wadarta Guud:</span>
+              <div class="text-right">
+                <div id="cartGrandSLSH" class="font-mono text-lg font-extrabold text-emerald-400">0 SLSH</div>
+                <div id="cartGrandUSD" class="font-mono text-[11px] text-slate-400">≈ $0.00 USD</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Checkout Action Button -->
+          <button type="button" id="checkoutBtn"
+            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="checkoutBtnLabel">Dhammee Iibka (Tafaariiq Label)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Sales Ledger Table -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Diiwaanka Iibka Maanta & Guud</h3>
+            <p class="text-[11px] text-slate-400">Tafaariiq (&lt;12 PC) waxay ku kaydsantaa Label toos ah; Jumlad (≥12 PC) waxay leedahay Rasiid</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-lfilter="ALL" class="ledger-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">Dhammaan</button>
+            <button type="button" data-lfilter="TAF" class="ledger-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-cyan-300 hover:bg-slate-700 transition">Label Tafaariiq (&lt;12)</button>
+            <button type="button" data-lfilter="JML" class="ledger-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-indigo-300 hover:bg-slate-700 transition">Rasiid Jumlad (≥12)</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase text-slate-400">
+                <th class="py-2.5 px-2">Nooca</th>
+                <th class="py-2.5 px-2">Waqtiga</th>
+                <th class="py-2.5 px-2">Macmiilka</th>
+                <th class="py-2.5 px-2">Alaabta</th>
+                <th class="py-2.5 px-2">Lacagta</th>
+                <th class="py-2.5 px-2">Wadarta</th>
+                <th class="py-2.5 px-2">Faa'iido</th>
+                <th class="py-2.5 px-2 text-right">Ficil</th>
+              </tr>
+            </thead>
+            <tbody id="salesLedgerBody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BAKHAARKA & ALAAB CUSUB ==================== -->
+    <section id="tab-inventory" class="tab-view hidden space-y-4">
+      <!-- Security Notice Banner when Locked -->
+      <div id="invSecurityBanner" class="glass-panel rounded-2xl p-3.5 border border-amber-500/30 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs text-amber-200">
+          <span>🔒 <b>Amniga Bakhaarka:</b> Wax-ka-beddelka qiimaha iyo tirada bakhaarku waxay u baahan yihiin <b>Admin PIN</b> (PIN-ka bilowga ah: <code class="font-mono bg-slate-900 px-1.5 py-0.5 rounded text-emerald-400">1234</code>).</span>
+        </div>
+        <button type="button" onclick="requestAdminUnlock()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+          Fur Admin PIN
+        </button>
+      </div>
+
+      <!-- Top Tools: Add New Product + Case/Steek Cost Calculator -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- Add New Product Form -->
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Ku Dar Alaab Cusub Daaroole
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Magaca Alaabta</label>
+              <input id="newProdName" type="text" placeholder="Tusaale: Sigaar Dunhill"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Qaybta (Category)</label>
+              <select id="newProdCat" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="Cabitaan & Sharaab">Cabitaan & Sharaab</option>
+                <option value="Biyo">Biyo</option>
+                <option value="Buskud">Buskud</option>
+                <option value="Sigaar & Tubako">Sigaar & Tubako</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Tirada Yaalla (PC)</label>
+              <input id="newProdStock" type="number" min="0" placeholder="20"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Qiimaha Iibsiga 1 PC (SLSH)</label>
+              <input id="newProdCost" type="number" min="0" placeholder="500"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Qiimaha Iibka 1 PC (SLSH)</label>
+              <input id="newProdSell" type="number" min="1" placeholder="600"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-400 focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="addNewProduct()"
+                class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">
+                + Ku Dar Liiska
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case / Steek / Haf Cost Calculator -->
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+              Xisaabiyaha Keeska ($) & Steek/Haf (SLSH)
+            </h2>
+            <button type="button" onclick="bulkUpdateEthiopianCost()"
+              class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] font-bold text-amber-300 transition">
+              Ethiopian & Power Hal Mar
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Dooro Alaabta</label>
+              <select id="calcProdSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Lacagta Keeska / Steek-ga</label>
+              <select id="calcCurrencyType" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                <option value="USD">Dollar ($) — Kees Cabitaan</option>
+                <option value="SLSH">Shilin (SLSH) — Steek / Haf Sigaar</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Qiimaha Guud ($ ama SLSH)</label>
+              <input id="calcTotalPrice" type="number" step="0.1" min="0" placeholder="Tusaale: 130000 ama 9"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Tirada Xabbooyinka (PC)</label>
+              <input id="calcTotalUnits" type="number" min="1" value="24" placeholder="24, 18, 200, 100"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-white" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span id="calcPreviewText" class="font-mono text-xs text-blue-300">1 PC = 0 SLSH</span>
+            <button type="button" onclick="applyCalculatedCost()"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">
+              Xisaabi & Kaydi Qiimaha
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Editable Inventory Table -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Liiska Guud ee Bakhaarka Daaroole (17 Nooc)</h2>
+            <p class="text-[11px] text-slate-400">Waad kordhin kartaa tirada (PC) ama waad beddeli kartaa qiimaha marka Admin-ku furan yahay</p>
+          </div>
+          <input id="invSearchInput" type="text" placeholder="Raadi alaab..."
+            class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white w-full sm:w-64" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase text-slate-400">
+                <th class="py-2.5 px-2">Alaabta</th>
+                <th class="py-2.5 px-2">Qaybta</th>
+                <th class="py-2.5 px-2">Tirada Yaalla (PC)</th>
+                <th class="py-2.5 px-2">Qiimaha Iibsiga (1 PC)</th>
+                <th class="py-2.5 px-2">Qiimaha Iibka (1 PC)</th>
+                <th class="py-2.5 px-2">Faa'iidada 1 PC</th>
+                <th class="py-2.5 px-2 text-right">Ficil</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DEYMAHA (DEBTS) ==================== -->
+    <section id="tab-debts" class="tab-view hidden space-y-4">
+      <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Buugga Deymaha Macaamiisha (Daaroole)</h2>
+          <p class="text-xs text-slate-400">Macaamiisha alaabta deynta ku qaatay iyo kuwa bixiyay</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-dfilter="UNPAID" class="debt-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white transition">
+            Deymaha Maqan
+          </button>
+          <button type="button" data-dfilter="PAID" class="debt-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            Kuwa La Bixiyay
+          </button>
+        </div>
+      </div>
+
+      <div id="debtsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 5: WARBIXIN, AMNI & BACKUP ==================== -->
+    <section id="tab-reports" class="tab-view hidden space-y-4">
+      <!-- Revenue Breakdown Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Zaad</div>
+          <div id="repZaad" class="font-mono text-lg font-extrabold text-emerald-400 mt-1">0 SLSH</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-xs text-slate-400">eDahab</div>
+          <div id="repEdahab" class="font-mono text-lg font-extrabold text-amber-400 mt-1">0 SLSH</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Kaash (Cash)</div>
+          <div id="repKaash" class="font-mono text-lg font-extrabold text-blue-400 mt-1">0 SLSH</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Deyn (La Bixiyay + Maqan)</div>
+          <div id="repDeyn" class="font-mono text-lg font-extrabold text-rose-400 mt-1">0 SLSH</div>
+        </div>
+      </div>
+
+      <!-- Inventory Valuation Summary -->
+      <div class="glass-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <div class="text-xs text-slate-400">Qiimaha Guud ee Alaabta Iibka (Stock Retail Value)</div>
+          <div id="repStockRetailVal" class="font-mono text-xl font-extrabold text-white mt-1">0 SLSH</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">Raasamaalka Alaabta La Ogyahay (Known Cost)</div>
+          <div id="repStockCostVal" class="font-mono text-xl font-extrabold text-slate-300 mt-1">0 SLSH</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">Faa'iidada La Filayo Marka Alaabtu Dhammaato</div>
+          <div id="repExpectedProfit" class="font-mono text-xl font-extrabold text-emerald-400 mt-1">+0 SLSH</div>
+        </div>
+      </div>
+
+      <!-- Security PIN Management Card -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3 border border-blue-500/25">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">Amniga Dukaanka (Admin PIN Security)</h3>
+            <p class="text-xs text-slate-400">PIN-kani wuxuu ilaalinayaa tirtirista iibka, wax-ka-beddelka qiimaha, iyo xogta xasaasiga ah (PIN-ka bilowga ah waa <b class="text-emerald-400 font-mono">1234</b>).</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <input id="newAdminPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Geli PIN cusub (4-6 lambar)"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-white w-56" />
+          <button type="button" onclick="changeAdminPin()"
+            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">
+            Beddel Admin PIN
+          </button>
+          <button type="button" onclick="lockAdminSession()"
+            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition">
+            Quful (Lock Admin)
+          </button>
+        </div>
+      </div>
+
+      <!-- Export / Import / Reset Controls -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white">Kaydinta & Soo Dejinta Xogta (Backup & Excel)</h3>
+        <p class="text-xs text-slate-400">Xogtaadu si toos ah ayay ugu kaydsantaa telefoonkaaga/kombiyuutarkaaga, laakiin waxaad la soo degi kartaa nuqul kayd ah maalin kasta.</p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" onclick="exportSalesCSV()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">
+            Soo Deg Excel / CSV (Diiwaanka Iibka)
+          </button>
+          <button type="button" onclick="exportBackupJSON()"
+            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">
+            Kaydi Backup (JSON)
+          </button>
+          <label class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer transition">
+            Soo Geli Backup (Import JSON)
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+          <button type="button" onclick="openResetConfirmModal()"
+            class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-400 transition">
+            Dib u Deji Xogta Bilowga (873 PC)
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-slate-800 px-1.5 py-2 grid grid-cols-5 gap-1">
+    <button type="button" data-tab="home" class="mob-tab-btn py-2 rounded-xl text-[10px] font-bold bg-emerald-600 text-white flex flex-col items-center gap-0.5">
+      <span>Qaybaha</span>
+    </button>
+    <button type="button" data-tab="pos" class="mob-tab-btn py-2 rounded-xl text-[10px] font-semibold text-slate-300 flex flex-col items-center gap-0.5">
+      <span>POS Iib</span>
+    </button>
+    <button type="button" data-tab="inventory" class="mob-tab-btn py-2 rounded-xl text-[10px] font-semibold text-slate-300 flex flex-col items-center gap-0.5">
+      <span>Bakhaar</span>
+    </button>
+    <button type="button" data-tab="debts" class="mob-tab-btn py-2 rounded-xl text-[10px] font-semibold text-slate-300 flex flex-col items-center gap-0.5 relative">
+      <span>Deymaha</span>
+      <span id="mobDebtDot" class="hidden w-2 h-2 rounded-full bg-rose-500 absolute top-1.5 right-3"></span>
+    </button>
+    <button type="button" data-tab="reports" class="mob-tab-btn py-2 rounded-xl text-[10px] font-semibold text-slate-300 flex flex-col items-center gap-0.5">
+      <span>Warbixin</span>
+    </button>
+  </nav>
+
+  <!-- ==================== CATEGORY SHOWCASE / INTERVIEW MODAL ==================== -->
+  <div id="categoryShowcaseModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)closeCategoryShowcase()">
+    <div id="categoryShowcaseBox" class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-emerald-500/30 max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- ==================== ADMIN SECURITY PIN MODAL ==================== -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)closePinModal()">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-amber-500/30 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-white">Amniga Daaroole — Geli Admin PIN</h3>
+        <p class="text-xs text-slate-400 mt-1">Falalkan waxay u baahan yihiin ogolaanshaha maamulka (PIN-ka bilowga ah: <span class="font-mono text-emerald-400">1234</span>).</p>
+      </div>
+      <input id="pinVerifyInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+        class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 font-mono text-center text-xl tracking-[0.5em] font-black text-emerald-400 focus:outline-none focus:border-emerald-500" />
+      <div class="flex gap-2">
+        <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Jooji</button>
+        <button type="button" onclick="submitPinVerification()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">Xaqiiji PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wholesale Receipt Modal -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)closeReceiptModal()">
+    <div id="receiptModalBox" class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl"></div>
+  </div>
+
+  <!-- Bulk Ethiopian Cost Modal -->
+  <div id="ethiopianModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)closeEthiopianModal()">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-4">
+      <h3 class="text-base font-bold text-white">Cusboonaysii Qiimaha Ethiopian & Power</h3>
+      <p class="text-xs text-slate-400">Geli qiimaha hal kees (24 PC) oo Dollar ($) ah — wuxuu si toos ah ugu xisaabinayaa: Coca Ethiopian, Fanta Ethiopian, Sprite Ethiopian, iyo Sharab Power.</p>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Qiimaha Keeska 24-ka ah ($ USD)</label>
+        <input id="ethCaseUsdInput" type="number" step="0.1" min="0.1" placeholder="Tusaale: 9.5"
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm text-white" />
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button type="button" onclick="closeEthiopianModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Jooji</button>
+        <button type="button" onclick="saveEthiopianBulkCost()" class="px-4 py-2 rounded-xl bg-emerald-600 text-xs font-bold text-white">Kaydi Qiimaha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Install Guide Modal -->
+  <div id="appGuideModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)closeAppInstallGuide()">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-3">
+      <h3 class="text-base font-bold text-emerald-400">Sida App Rasmiga ah Looga Dhigto Telefoonka</h3>
+      <ol class="text-xs text-slate-300 space-y-2 list-decimal pl-4 leading-relaxed">
+        <li>Faylkan <b>khaalid_abees_shop_pos.html</b> ku rid telefoonkaaga ama ku xidh link bilaash ah sida <b>Netlify Drop</b> (app.netlify.com/drop).</li>
+        <li>Ka fur bogga browser-ka <b>Google Chrome</b>.</li>
+        <li>Taabo saddexda dhibcood ee geeska sare (<b>⋮</b>), ka dibna dooro <b>"Add to Home screen"</b> (Ku dar shaashadda hore).</li>
+        <li>Wuxuu shaashadda telefoonkaaga ugu soo baxayaa sida <b>App caadi ah</b> oo leh magaca <b>Daaroole Shopping Center</b>!</li>
+      </ol>
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="closeAppInstallGuide()" class="px-4 py-2 rounded-xl bg-emerald-600 text-xs font-bold text-white">Waan Fahmay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)closeResetConfirmModal()">
+    <div class="glass-panel rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-base font-bold text-rose-400">Dib u Deji Xogta Bilowga?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">Tani waxay tirtiraysaa diiwaanka iibka cusub waxayna ku celinaysaa bakhaarka 17-ka nooc ee bilowga ah (<b>873 PC</b>). Ma hubtaa?</p>
+      <div class="flex gap-2 justify-end">
+        <button type="button" onclick="closeResetConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Maya, Jooji</button>
+        <button type="button" onclick="confirmResetStore()" class="px-4 py-2 rounded-xl bg-rose-600 text-xs font-bold text-white">Haa, Dib u Deji</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+
+  <script>
+    // ==================== INITIAL DATA & STATE ====================
+    const STORAGE_KEY = 'daaroole_shopping_center_pos_v1';
+    const LEGACY_KEYS = ['khaalid_abees_pos_v3', 'khaalid_abees_pos_v2'];
+    const DEFAULT_FX = 11900;
+    const DEFAULT_PIN = '1234';
+
+    // 17 Preloaded Items (14 Cabitaan, Biyo & Buskud = 273 PC + 3 Sigaar & Tubako = 600 PC => 873 PC Total)
+    const INITIAL_PRODUCTS = [
+      { id: 'p1',  name: 'Ufare sh',              category: 'Cabitaan & Sharaab', stock: 72,  costSLSH: 1735, sellSLSH: 2500, packSize: 24, packLabel: 'Kees' },
+      { id: 'p2',  name: 'Sharab Coffee',         category: 'Cabitaan & Sharaab', stock: 19,  costSLSH: 4463, sellSLSH: 8000, packSize: 24, packLabel: 'Kees' },
+      { id: 'p3',  name: 'Sharab Coca Ethiopian', category: 'Cabitaan & Sharaab', stock: 38,  costSLSH: 0,    sellSLSH: 8000, packSize: 24, packLabel: 'Kees' },
+      { id: 'p4',  name: 'Fanta Ethiopian',       category: 'Cabitaan & Sharaab', stock: 9,   costSLSH: 0,    sellSLSH: 8000, packSize: 24, packLabel: 'Kees' },
+      { id: 'p5',  name: 'SPI Sharaab Coca',      category: 'Cabitaan & Sharaab', stock: 20,  costSLSH: 6942, sellSLSH: 8000, packSize: 18, packLabel: 'Kees' },
+      { id: 'p6',  name: 'SPI Fanta Casan',       category: 'Cabitaan & Sharaab', stock: 10,  costSLSH: 6942, sellSLSH: 8000, packSize: 18, packLabel: 'Kees' },
+      { id: 'p7',  name: 'Juniyer = Blends',      category: 'Cabitaan & Sharaab', stock: 30,  costSLSH: 4463, sellSLSH: 6000, packSize: 24, packLabel: 'Kees' },
+      { id: 'p8',  name: 'Sprite Ethiopian',      category: 'Cabitaan & Sharaab', stock: 11,  costSLSH: 0,    sellSLSH: 8000, packSize: 24, packLabel: 'Kees' },
+      { id: 'p9',  name: 'Sprite Somaliland SPI', category: 'Cabitaan & Sharaab', stock: 4,   costSLSH: 6942, sellSLSH: 8000, packSize: 18, packLabel: 'Kees' },
+      { id: 'p10', name: 'Biyo Dhexe 750ml',      category: 'Biyo',               stock: 34,  costSLSH: 0,    sellSLSH: 3000, packSize: 24, packLabel: 'Kees' },
+      { id: 'p11', name: 'Biyo 1 Liter',          category: 'Biyo',               stock: 4,   costSLSH: 0,    sellSLSH: 4000, packSize: 18, packLabel: 'Kees' },
+      { id: 'p12', name: 'Biyo 1.5 Liter',        category: 'Biyo',               stock: 2,   costSLSH: 0,    sellSLSH: 6000, packSize: 12, packLabel: 'Kees' },
+      { id: 'p13', name: 'Buskul Abu Walad',      category: 'Buskud',             stock: 14,  costSLSH: 0,    sellSLSH: 4000, packSize: 48, packLabel: 'Kartoon' },
+      { id: 'p14', name: 'Sharab Power',          category: 'Cabitaan & Sharaab', stock: 4,   costSLSH: 0,    sellSLSH: 8000, packSize: 24, packLabel: 'Kees' },
+      // Sigaar & Tubako (1 Baket = 20 PC; 1 Steek = 10 Baket = 200 PC; 1 Haf = 5 Baket = 100 PC)
+      { id: 'p15', name: 'Sigaar Besal',          category: 'Sigaar & Tubako',    stock: 400, costSLSH: 650,  sellSLSH: 800,  packSize: 20, packLabel: 'Baket' },
+      { id: 'p16', name: 'Sigaar Royal',          category: 'Sigaar & Tubako',    stock: 100, costSLSH: 500,  sellSLSH: 600,  packSize: 20, packLabel: 'Baket' },
+      { id: 'p17', name: 'Shamlaa Besal',         category: 'Sigaar & Tubako',    stock: 100, costSLSH: 300,  sellSLSH: 400,  packSize: 20, packLabel: 'Baket' }
+    ];
+
+    const CATEGORY_META = [
+      {
+        key: 'Cabitaan & Sharaab',
+        title: 'Cabitaan & Sharaab',
+        subtitle: 'Ufare sh, Coffee, Coca, Fanta, SPI, Juniyer, Sprite & Power',
+        badge: 'Cabitaanno Qabow',
+        accent: 'from-emerald-500 to-teal-600',
+        border: 'border-emerald-500/30 hover:border-emerald-400',
+        iconBg: 'bg-emerald-500/15 text-emerald-400'
+      },
+      {
+        key: 'Sigaar & Tubako',
+        title: 'Sigaar & Tubako',
+        subtitle: 'Sigaar Besal, Sigaar Royal & Shamlaa Besal (Xabbo & Baket)',
+        badge: '1 Baket = 20 PC',
+        accent: 'from-amber-500 to-orange-600',
+        border: 'border-amber-500/30 hover:border-amber-400',
+        iconBg: 'bg-amber-500/15 text-amber-400'
+      },
+      {
+        key: 'Biyo',
+        title: 'Biyaha Nadiifta ah',
+        subtitle: 'Biyo Dhexe 750ml, Biyo 1 Liter & Biyo 1.5 Liter',
+        badge: 'Biyo Cabitaan',
+        accent: 'from-cyan-500 to-blue-600',
+        border: 'border-cyan-500/30 hover:border-cyan-400',
+        iconBg: 'bg-cyan-500/15 text-cyan-400'
+      },
+      {
+        key: 'Buskud',
+        title: 'Buskud & Cunto Fudud',
+        subtitle: 'Buskul Abu Walad iyo macmacaanka dukaanka',
+        badge: '1 Kartoon = 48 PC',
+        accent: 'from-orange-500 to-rose-600',
+        border: 'border-orange-500/30 hover:border-orange-400',
+        iconBg: 'bg-orange-500/15 text-orange-400'
+      },
+      {
+        key: 'ALL',
+        title: 'Dhammaan Alaabta Daaroole',
+        subtitle: 'Guud ahaan 17-ka nooc ee alaabta yaalla bakhaarka oo dhan',
+        badge: 'Dhammaan Qaybaha',
+        accent: 'from-indigo-500 to-purple-600',
+        border: 'border-indigo-500/30 hover:border-indigo-400',
+        iconBg: 'bg-indigo-500/15 text-indigo-400'
+      }
+    ];
+
+    function cloneSeedProducts() {
+      return JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+    }
+
+    function normalizeProductCategories(products) {
+      return products.map(p => {
+        if (p.category === 'Cabitaan & Biyo') {
+          if (p.name.toLowerCase().includes('biyo')) return { ...p, category: 'Biyo' };
+          if (p.name.toLowerCase().includes('buskul')) return { ...p, category: 'Buskud' };
+          return { ...p, category: 'Cabitaan & Sharaab' };
+        }
+        return p;
+      });
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
+            parsed.products = normalizeProductCategories(parsed.products);
+            if (!parsed.adminPin) parsed.adminPin = DEFAULT_PIN;
+            return parsed;
+          }
+        }
+        // Migrate gracefully if user already had sales in previous version
+        for (const oldKey of LEGACY_KEYS) {
+          const oldRaw = localStorage.getItem(oldKey);
+          if (oldRaw) {
+            const oldParsed = JSON.parse(oldRaw);
+            if (oldParsed && Array.isArray(oldParsed.products) && oldParsed.products.length > 0) {
+              return {
+                fxRate: oldParsed.fxRate || DEFAULT_FX,
+                products: normalizeProductCategories(oldParsed.products),
+                sales: oldParsed.sales || [],
+                nextSeq: oldParsed.nextSeq || 1001,
+                adminPin: DEFAULT_PIN
+              };
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Error loading storage:', e);
+      }
+      return {
+        fxRate: DEFAULT_FX,
+        products: cloneSeedProducts(),
+        sales: [],
+        nextSeq: 1001,
+        adminPin: DEFAULT_PIN
+      };
+    }
+
+    let appState = loadAppState();
+
+    let uiState = {
+      activeTab: 'home',
+      posCategory: 'ALL',
+      posSearch: '',
+      saleMode: 'AUTO', // 'AUTO' | 'TAF' | 'JML'
+      cart: [],         // { id, qty }
+      ledgerFilter: 'ALL',
+      debtFilter: 'UNPAID',
+      isAdminUnlocked: false,
+      pendingAdminCallback: null
+    };
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Cilad ayaa ku timid kaydinta xogta!', 'error');
+      }
+    }
+
+    // ==================== SPLASH SCREEN ====================
+    function dismissSplash() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash || splash.dataset.dismissed === '1') return;
+      splash.dataset.dismissed = '1';
+      splash.style.opacity = '0';
+      splash.style.transform = 'scale(1.03)';
+      setTimeout(() => {
+        splash.style.display = 'none';
+      }, 450);
+    }
+
+    // ==================== SECURITY PIN SYSTEM ====================
+    function requireAdminAuth(callback) {
+      if (uiState.isAdminUnlocked) {
+        callback();
+        return;
+      }
+      uiState.pendingAdminCallback = callback;
+      const modal = document.getElementById('pinModal');
+      const input = document.getElementById('pinVerifyInput');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function requestAdminUnlock() {
+      requireAdminAuth(() => {
+        showToast('Admin-ka waa la furay! Hadda wax waad beddeli kartaa.', 'success');
+        renderAll();
+      });
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('pinModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      uiState.pendingAdminCallback = null;
+    }
+
+    function submitPinVerification() {
+      const entered = document.getElementById('pinVerifyInput').value.trim();
+      const validPin = appState.adminPin || DEFAULT_PIN;
+      if (entered === validPin) {
+        uiState.isAdminUnlocked = true;
+        const cb = uiState.pendingAdminCallback;
+        closePinModal();
+        updateSecurityUI();
+        renderAll();
+        if (typeof cb === 'function') cb();
+      } else {
+        showToast('PIN-ka aad gelisay waa qalad! Isku day mar kale.', 'error');
+        document.getElementById('pinVerifyInput').value = '';
+        document.getElementById('pinVerifyInput').focus();
+      }
+    }
+
+    document.getElementById('pinVerifyInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitPinVerification();
+    });
+
+    function lockAdminSession() {
+      uiState.isAdminUnlocked = false;
+      updateSecurityUI();
+      renderAll();
+      showToast('Amniga Admin-ka waa la xidhay (Locked).', 'info');
+    }
+
+    function handleSecurityButtonClick() {
+      if (uiState.isAdminUnlocked) {
+        lockAdminSession();
+      } else {
+        requestAdminUnlock();
+      }
+    }
+
+    function changeAdminPin() {
+      requireAdminAuth(() => {
+        const newPin = document.getElementById('newAdminPinInput').value.trim();
+        if (!/^\d{4,6}$/.test(newPin)) {
+          showToast('Fadlan geli 4 ilaa 6 lambar oo keliya (tusaale: 2580).', 'error');
+          return;
+        }
+        appState.adminPin = newPin;
+        saveAppState();
+        document.getElementById('newAdminPinInput').value = '';
+        showToast('PIN-ka cusub ee Admin-ka si guul leh ayaa loo kaydiyay!', 'success');
+      });
+    }
+
+    function updateSecurityUI() {
+      const btn = document.getElementById('securityStatusBtn');
+      const txt = document.getElementById('securityStatusText');
+      const icon = document.getElementById('securityLockIcon');
+      const banner = document.getElementById('invSecurityBanner');
+      const profitHint = document.getElementById('profitLockHint');
+
+      if (uiState.isAdminUnlocked) {
+        btn.className = 'px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25';
+        txt.textContent = 'Admin Furan';
+        icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />`;
+        if (banner) banner.classList.add('hidden');
+        if (profitHint) profitHint.textContent = '🔓 Furan';
+      } else {
+        btn.className = 'px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 bg-rose-500/15 border-rose-500/40 text-rose-300 hover:bg-rose-500/25';
+        txt.textContent = 'Admin Xidhan';
+        icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />`;
+        if (banner) banner.classList.remove('hidden');
+        if (profitHint) profitHint.textContent = '🔒 Admin';
+      }
+    }
+
+    // ==================== FORMATTERS & HELPERS ====================
+    function fmtSLSH(amount) {
+      return Math.round(Number(amount || 0)).toLocaleString('en-US') + ' SLSH';
+    }
+
+    function fmtUSD(slshAmount) {
+      const fx = Number(appState.fxRate) || DEFAULT_FX;
+      return '$' + (Number(slshAmount || 0) / fx).toFixed(2);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 border-emerald-500 text-emerald-300',
+        info: 'bg-slate-900 border-cyan-500 text-cyan-300',
+        warning: 'bg-slate-900 border-amber-500 text-amber-300',
+        error: 'bg-slate-900 border-rose-500 text-rose-300'
+      };
+      el.className = `px-4 py-2.5 rounded-xl border text-xs font-bold shadow-2xl transition-all duration-200 ${colors[type] || colors.success}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function resolveEffectiveSaleType(totalPcs) {
+      if (uiState.saleMode === 'TAF') return 'TAF';
+      if (uiState.saleMode === 'JML') return 'JML';
+      return totalPcs >= 12 ? 'JML' : 'TAF';
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      uiState.activeTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== 'tab-' + tabName);
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-md shadow-emerald-600/20 transition flex items-center gap-2'
+          : 'nav-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 transition flex items-center gap-2';
+      });
+
+      document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'mob-tab-btn py-2 rounded-xl text-[10px] font-bold bg-emerald-600 text-white flex flex-col items-center gap-0.5 relative'
+          : 'mob-tab-btn py-2 rounded-xl text-[10px] font-semibold text-slate-300 flex flex-col items-center gap-0.5 relative';
+      });
+
+      renderAll();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ==================== CATEGORY SELECTION DASHBOARD & INTERACTIVE SHOWCASE ====================
+    function renderCategoryDashboard() {
+      const container = document.getElementById('categoryShowcaseCards');
+
+      container.innerHTML = CATEGORY_META.map(cat => {
+        const items = cat.key === 'ALL'
+          ? appState.products
+          : appState.products.filter(p => p.category === cat.key);
+
+        const totalPcs = items.reduce((s, p) => s + p.stock, 0);
+        const totalValueSLSH = items.reduce((s, p) => s + (p.stock * p.sellSLSH), 0);
+        const topPreviewNames = items.slice(0, 3).map(i => `${i.name} (${i.stock})`).join(' • ');
+
+        return `
+          <button type="button" onclick="openCategoryShowcase('${cat.key}')"
+            class="text-left glass-panel rounded-3xl p-5 border ${cat.border} transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between gap-4 group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl ${cat.iconBg} flex items-center justify-center font-black text-base">
+                  ${cat.key === 'Sigaar & Tubako' ? '🚬' : cat.key === 'Biyo' ? '💧' : cat.key === 'Buskud' ? '🍪' : cat.key === 'ALL' ? '🏬' : '🥤'}
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-900 border border-slate-700 text-slate-300">
+                  ${cat.badge}
+                </span>
+              </div>
+
+              <div>
+                <h3 class="text-base font-extrabold text-white group-hover:text-emerald-300 transition">${cat.title}</h3>
+                <p class="text-xs text-slate-400 mt-0.5 line-clamp-2">${cat.subtitle}</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90 text-[11px] text-slate-300 truncate">
+                ${topPreviewNames || 'Wali alaab laguma darin'}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Yaalla Bakhaarka</div>
+                <div class="font-mono text-sm font-black text-white">${items.length} Nooc • <span class="text-emerald-400">${totalPcs} PC</span></div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Qiimaha Iibka</div>
+                <div class="font-mono text-xs font-bold text-slate-200">${fmtSLSH(totalValueSLSH)}</div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openCategoryShowcase(catKey) {
+      const meta = CATEGORY_META.find(c => c.key === catKey) || CATEGORY_META[4];
+      const items = catKey === 'ALL'
+        ? appState.products
+        : appState.products.filter(p => p.category === catKey);
+
+      const totalPcs = items.reduce((s, p) => s + p.stock, 0);
+      const totalValue = items.reduce((s, p) => s + (p.stock * p.sellSLSH), 0);
+
+      const box = document.getElementById('categoryShowcaseBox');
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Daaroole Showcase • ${meta.badge}
+            </span>
+            <h3 class="text-lg sm:text-xl font-black text-white mt-1">${meta.title}</h3>
+            <p class="text-xs text-slate-400">${meta.subtitle}</p>
+          </div>
+          <button type="button" onclick="closeCategoryShowcase()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
+        </div>
+
+        <!-- Highlight Summary Banner -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">Noocyada Yaalla</div>
+            <div class="font-mono text-base font-black text-white mt-0.5">${items.length} Nooc</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">Wadarta Xabbooyinka</div>
+            <div class="font-mono text-base font-black text-emerald-400 mt-0.5">${totalPcs} PC</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">Qiimaha Guud</div>
+            <div class="font-mono text-xs sm:text-sm font-black text-amber-300 mt-1">${fmtSLSH(totalValue)}</div>
+          </div>
+        </div>
+
+        <!-- Live Item Showcase List -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-300">Liiska Alaabta Hadda Diyaarka ah ee Qaybtan:</div>
+          <div class="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+            ${items.map(item => {
+              const isCig = item.category === 'Sigaar & Tubako';
+              const extraUnit = isCig ? `(${Math.floor(item.stock / 20)} Baket)` : '';
+              return `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                  <div>
+                    <div class="text-xs font-bold text-white">${item.name}</div>
+                    <div class="text-[11px] text-slate-400">Bakhaarka: <span class="font-mono font-bold text-emerald-400">${item.stock} PC</span> ${extraUnit}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-extrabold text-white">${fmtSLSH(item.sellSLSH)}</span>
+                    <button type="button" ${item.stock <= 0 ? 'disabled' : ''} onclick="quickSellFromShowcase('${catKey}', '${item.id}')"
+                      class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-[11px] font-bold text-white transition">
+                      + Iibi
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="jumpToPosCategory('${catKey}')"
+            class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs font-extrabold text-white shadow-lg shadow-emerald-600/25 transition">
+            Fur Qaybtan Gudaha POS-ka Iibka →
+          </button>
+          <button type="button" onclick="closeCategoryShowcase()"
+            class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+            Dib u Noqo
+          </button>
+        </div>
+      `;
+
+      const modal = document.getElementById('categoryShowcaseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCategoryShowcase() {
+      const modal = document.getElementById('categoryShowcaseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function jumpToPosCategory(catKey) {
+      closeCategoryShowcase();
+      uiState.posCategory = catKey;
+      syncPosCategoryButtons();
+      switchTab('pos');
+    }
+
+    function quickSellFromShowcase(catKey, productId) {
+      closeCategoryShowcase();
+      uiState.posCategory = catKey;
+      syncPosCategoryButtons();
+      switchTab('pos');
+      addToCart(productId, 1);
+      showToast('Alaabta waxaa lagu daray gaariga iibka!', 'success');
+    }
+
+    function syncPosCategoryButtons() {
+      document.querySelectorAll('.pos-cat-btn').forEach(b => {
+        const isActive = b.dataset.cat === uiState.posCategory;
+        b.className = isActive
+          ? 'pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
+          : 'pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      });
+    }
+
+    // ==================== POS CATALOG & CART ====================
+    function renderPosCatalog() {
+      const grid = document.getElementById('posProductGrid');
+      const query = uiState.posSearch.toLowerCase().trim();
+
+      const filtered = appState.products.filter(p => {
+        const matchCat = uiState.posCategory === 'ALL' || p.category === uiState.posCategory;
+        const matchSearch = p.name.toLowerCase().includes(query);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">Alaabta aad raadisay lama helin.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isCig = p.category === 'Sigaar & Tubako';
+        const isLow = p.stock <= (isCig ? 20 : 5);
+        const packInfo = isCig ? `${Math.floor(p.stock / 20)} Baket` : p.packLabel;
+
+        return `
+          <button type="button" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}')"
+            class="text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border ${isCig ? 'border-amber-500/25 hover:border-amber-400' : 'border-slate-800 hover:border-emerald-500'} disabled:opacity-40 disabled:cursor-not-allowed transition flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-white leading-snug">${p.name}</div>
+              <div class="text-[11px] text-slate-400 mt-1">
+                Yaalla: <span class="font-mono font-bold ${isLow ? 'text-rose-400' : 'text-slate-200'}">${p.stock} PC</span>
+                <span class="text-[10px] text-slate-500">(${packInfo})</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
+              <span class="font-mono text-xs font-extrabold ${isCig ? 'text-amber-400' : 'text-emerald-400'}">${fmtSLSH(p.sellSLSH)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">+1</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function addToCart(productId, addQty = 1) {
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+
+      const existing = uiState.cart.find(c => c.id === productId);
+      if (existing) {
+        const nextQty = Math.min(prod.stock, existing.qty + addQty);
+        if (existing.qty === prod.stock) {
+          showToast(`Tiradii yaallay (${prod.stock} PC) ayay gaadhay!`, 'warning');
+          return;
+        }
+        existing.qty = nextQty;
+      } else {
+        uiState.cart.push({ id: prod.id, qty: Math.min(prod.stock, addQty) });
+      }
+      renderCart();
+    }
+
+    function updateCartItemQty(productId, delta) {
+      const prod = appState.products.find(p => p.id === productId);
+      const item = uiState.cart.find(c => c.id === productId);
+      if (!prod || !item) return;
+
+      const target = item.qty + delta;
+      if (target <= 0) {
+        uiState.cart = uiState.cart.filter(c => c.id !== productId);
+      } else if (target > prod.stock) {
+        item.qty = prod.stock;
+        showToast(`Bakhaarka waxaa yaalla ${prod.stock} PC oo keliya.`, 'warning');
+      } else {
+        item.qty = target;
+      }
+      renderCart();
+    }
+
+    function setCartItemExactQty(productId, rawVal) {
+      const prod = appState.products.find(p => p.id === productId);
+      const item = uiState.cart.find(c => c.id === productId);
+      if (!prod || !item) return;
+      const val = parseInt(rawVal, 10);
+      if (isNaN(val) || val <= 0) {
+        uiState.cart = uiState.cart.filter(c => c.id !== productId);
+      } else {
+        item.qty = Math.min(prod.stock, val);
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('posCartContainer');
+      if (uiState.cart.length === 0) {
+        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">Taabo alaabta bidixda si aad ugu darto gaariga iibka.</div>`;
+        updateCartTotals();
+        return;
+      }
+
+      container.innerHTML = uiState.cart.map(c => {
+        const prod = appState.products.find(p => p.id === c.id);
+        if (!prod) return '';
+        const isCig = prod.category === 'Sigaar & Tubako';
+        const lineTotal = prod.sellSLSH * c.qty;
+
+        const quickCigButtons = isCig ? `
+          <div class="flex flex-wrap gap-1 mt-1.5">
+            <button type="button" onclick="updateCartItemQty('${prod.id}', 2)" class="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-[10px] font-mono font-bold text-amber-300">+2 PC</button>
+            <button type="button" onclick="updateCartItemQty('${prod.id}', 5)" class="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-[10px] font-mono font-bold text-amber-300">+5 PC</button>
+            <button type="button" onclick="updateCartItemQty('${prod.id}', 20)" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-[10px] font-mono font-bold text-emerald-300">+1 Baket (20)</button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${prod.name}</div>
+                <div class="text-[11px] text-slate-400 font-mono">${fmtSLSH(prod.sellSLSH)} × ${c.qty} = <span class="text-emerald-400 font-bold">${fmtSLSH(lineTotal)}</span></div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="updateCartItemQty('${prod.id}', -1)" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-bold text-sm">-</button>
+                <input type="number" min="1" max="${prod.stock}" value="${c.qty}" onchange="setCartItemExactQty('${prod.id}', this.value)"
+                  class="w-11 h-7 text-center rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs font-bold text-white" />
+                <button type="button" onclick="updateCartItemQty('${prod.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 font-bold text-sm">+</button>
+              </div>
+            </div>
+            ${quickCigButtons}
+          </div>
+        `;
+      }).join('');
+
+      updateCartTotals();
+    }
+
+    function updateCartTotals() {
+      let totalPcs = 0;
+      let subtotal = 0;
+
+      for (const item of uiState.cart) {
+        const prod = appState.products.find(p => p.id === item.id);
+        if (prod) {
+          totalPcs += item.qty;
+          subtotal += prod.sellSLSH * item.qty;
+        }
+      }
+
+      let discount = Math.max(0, Number(document.getElementById('posDiscountInput').value) || 0);
+      discount = Math.min(subtotal, discount);
+      const grandTotal = subtotal - discount;
+
+      document.getElementById('cartTotalPcs').textContent = `${totalPcs} PC`;
+      document.getElementById('cartDiscountTxt').textContent = `-${fmtSLSH(discount)}`;
+      document.getElementById('cartGrandSLSH').textContent = fmtSLSH(grandTotal);
+      document.getElementById('cartGrandUSD').textContent = `≈ ${fmtUSD(grandTotal)} USD`;
+
+      const effType = resolveEffectiveSaleType(totalPcs);
+      const badge = document.getElementById('saleModeBadge');
+      const btnLabel = document.getElementById('checkoutBtnLabel');
+
+      if (effType === 'JML') {
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
+        badge.textContent = uiState.saleMode === 'AUTO' ? `Auto (${totalPcs} PC ≥ 12): Jumlad + Rasiid` : 'Jumlad: Rasiid Rasmi ah';
+        btnLabel.textContent = 'Dhammee Jumlada & Jar Rasiid';
+      } else {
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        badge.textContent = uiState.saleMode === 'AUTO' ? `Auto (${totalPcs} PC < 12): Tafaariiq Label` : 'Tafaariiq: Label Toos ah';
+        btnLabel.textContent = 'Dhammee Iibka (Tafaariiq Label)';
+      }
+    }
+
+    // Complete Sale Action
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      if (uiState.cart.length === 0) {
+        showToast('Fadlan marka hore alaab ku dar gaariga iibka!', 'warning');
+        return;
+      }
+
+      const payMethod = document.getElementById('posPayMethod').value;
+      const customer = document.getElementById('posCustomerInput').value.trim();
+
+      if (payMethod === 'Deyn' && !customer) {
+        showToast('Fadlan geli magaca & taleefanka macmiilka marka iibku yahay DEYN!', 'error');
+        document.getElementById('posCustomerInput').focus();
+        return;
+      }
+
+      let totalPcs = 0;
+      let subtotal = 0;
+      let knownCostTotal = 0;
+      let revenueWithKnownCost = 0;
+      const lines = [];
+
+      for (const c of uiState.cart) {
+        const prod = appState.products.find(p => p.id === c.id);
+        if (!prod || prod.stock < c.qty) {
+          showToast(`Tirada "${prod ? prod.name : ''}" kuma filna bakhaarka!`, 'error');
+          return;
+        }
+        totalPcs += c.qty;
+        const lineRev = prod.sellSLSH * c.qty;
+        subtotal += lineRev;
+        if (prod.costSLSH > 0) {
+          knownCostTotal += prod.costSLSH * c.qty;
+          revenueWithKnownCost += lineRev;
+        }
+        lines.push({
+          id: prod.id,
+          name: prod.name,
+          qty: c.qty,
+          sellSLSH: prod.sellSLSH,
+          costSLSH: prod.costSLSH
+        });
+      }
+
+      let discount = Math.max(0, Number(document.getElementById('posDiscountInput').value) || 0);
+      discount = Math.min(subtotal, discount);
+      const grandTotal = subtotal - discount;
+      const profitSLSH = Math.max(0, (revenueWithKnownCost - knownCostTotal) - discount);
+      const saleType = resolveEffectiveSaleType(totalPcs);
+
+      // Deduct stock from inventory
+      for (const c of uiState.cart) {
+        const prod = appState.products.find(p => p.id === c.id);
+        prod.stock = Math.max(0, prod.stock - c.qty);
+      }
+
+      const codePrefix = saleType === 'JML' ? 'JML' : 'TAF';
+      const saleId = `${codePrefix}-${appState.nextSeq++}`;
+
+      const saleRecord = {
+        id: saleId,
+        type: saleType,
+        totalPcs,
+        date: new Date().toISOString(),
+        customer: customer || (saleType === 'JML' ? 'Macmiil Jumlad' : 'Macmiil Tafaariiq'),
+        payMethod,
+        paid: payMethod !== 'Deyn',
+        discountSLSH: discount,
+        totalSLSH: grandTotal,
+        profitSLSH,
+        lines
+      };
+
+      appState.sales.unshift(saleRecord);
+      saveAppState();
+
+      uiState.cart = [];
+      document.getElementById('posDiscountInput').value = '0';
+      document.getElementById('posCustomerInput').value = '';
+
+      renderAll();
+
+      if (saleType === 'JML') {
+        showToast(`Jumlad ${saleId} (${totalPcs} PC) waa la diiwaangeliyay!`, 'success');
+        openReceiptModal(saleId);
+      } else {
+        showToast(`✓ Label Tafaariiq (${totalPcs} PC — ${fmtSLSH(grandTotal)}) waa la kaydiyay!`, 'info');
+      }
+    });
+
+    // ==================== RECEIPT MODAL & PROTECTED VOID SALE ====================
+    function openReceiptModal(saleId) {
+      const s = appState.sales.find(x => x.id === saleId);
+      if (!s) return;
+
+      const dtStr = new Date(s.date).toLocaleString([], {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const box = document.getElementById('receiptModalBox');
+      box.innerHTML = `
+        <div class="flex items-start justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-emerald-400">Daaroole Shopping Center</h3>
+            <p class="text-[11px] text-slate-400">Hargeisa • Rasiidka Iibka (${s.id})</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${s.type === 'JML' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-cyan-500/15 text-cyan-300'}">
+            ${s.type === 'JML' ? 'JUMLAD (≥12 PC)' : 'TAFAARIIQ (<12 PC)'}
+          </span>
+        </div>
+
+        <div class="text-xs text-slate-300 space-y-1">
+          <div class="flex justify-between"><span class="text-slate-400">Taariikhda:</span><span>${dtStr}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Macmiilka:</span><span class="font-semibold">${s.customer}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Lacagta:</span><span class="font-bold">${s.payMethod} (${s.paid ? 'La Bixiyay' : 'Deyn Maqan'})</span></div>
+        </div>
+
+        <div class="border-t border-b border-slate-800 py-2.5 space-y-1.5 max-h-60 overflow-y-auto">
+          ${s.lines.map(l => `
+            <div class="flex justify-between text-xs">
+              <span>${l.name} <span class="text-slate-400">× ${l.qty} PC</span></span>
+              <span class="font-mono font-bold">${fmtSLSH(l.qty * l.sellSLSH)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="space-y-1">
+          ${s.discountSLSH > 0 ? `<div class="flex justify-between text-xs text-amber-400"><span>Qiimo Dhimis:</span><span class="font-mono">-${fmtSLSH(s.discountSLSH)}</span></div>` : ''}
+          <div class="flex justify-between text-sm font-extrabold text-white">
+            <span>Wadarta SLSH:</span>
+            <span class="font-mono text-emerald-400">${fmtSLSH(s.totalSLSH)}</span>
+          </div>
+          <div class="flex justify-between text-xs text-slate-400">
+            <span>Qiimaha USD ($1 = ${Number(appState.fxRate).toLocaleString()}):</span>
+            <span class="font-mono">${fmtUSD(s.totalSLSH)} USD</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-2 no-print">
+          <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">
+            Daabac Rasiidka
+          </button>
+          <button type="button" onclick="closeReceiptModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+            Xidh
+          </button>
+        </div>
+      `;
+
+      const modal = document.getElementById('receiptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receiptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function voidSaleRecord(saleId) {
+      requireAdminAuth(() => {
+        const idx = appState.sales.findIndex(s => s.id === saleId);
+        if (idx === -1) return;
+        const sale = appState.sales[idx];
+
+        for (const line of sale.lines) {
+          const prod = appState.products.find(p => p.id === line.id);
+          if (prod) prod.stock += line.qty;
+        }
+
+        appState.sales.splice(idx, 1);
+        saveAppState();
+        renderAll();
+        showToast(`Iibkii ${saleId} waa la tirtiray, alaabtiina bakhaarka ayaa lagu celiyay.`, 'warning');
+      });
+    }
+
+    // ==================== INVENTORY MANAGEMENT (ADMIN PROTECTED) ====================
+    function renderInventoryTable() {
+      const tbody = document.getElementById('inventoryTableBody');
+      const q = (document.getElementById('invSearchInput').value || '').toLowerCase().trim();
+      const locked = !uiState.isAdminUnlocked;
+
+      const filtered = appState.products.filter(p => p.name.toLowerCase().includes(q));
+
+      tbody.innerHTML = filtered.map(p => {
+        const margin = p.costSLSH > 0 ? p.sellSLSH - p.costSLSH : null;
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-2 font-bold text-white">${p.name}</td>
+            <td class="py-2.5 px-2">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${p.category === 'Sigaar & Tubako' ? 'bg-amber-500/15 text-amber-300' : 'bg-blue-500/15 text-blue-300'}">
+                ${p.category}
+              </span>
+            </td>
+            <td class="py-2.5 px-2">
+              <input type="number" min="0" value="${p.stock}" ${locked ? 'readonly onclick="requestAdminUnlock()"' : `onchange="editProductField('${p.id}', 'stock', this.value)"`}
+                class="w-20 px-2 py-1 rounded-lg bg-slate-950 border ${locked ? 'border-slate-800 text-slate-400 cursor-pointer' : 'border-slate-700 text-white'} font-mono text-xs font-bold" />
+            </td>
+            <td class="py-2.5 px-2">
+              <input type="number" min="0" value="${locked ? '' : p.costSLSH}" placeholder="${locked ? '🔒' : '0'}" ${locked ? 'readonly onclick="requestAdminUnlock()"' : `onchange="editProductField('${p.id}', 'costSLSH', this.value)"`}
+                class="w-24 px-2 py-1 rounded-lg bg-slate-950 border ${locked ? 'border-slate-800 text-slate-500 cursor-pointer' : 'border-slate-700 text-slate-300'} font-mono text-xs" />
+            </td>
+            <td class="py-2.5 px-2">
+              <input type="number" min="1" value="${p.sellSLSH}" ${locked ? 'readonly onclick="requestAdminUnlock()"' : `onchange="editProductField('${p.id}', 'sellSLSH', this.value)"`}
+                class="w-24 px-2 py-1 rounded-lg bg-slate-950 border ${locked ? 'border-slate-800 text-emerald-500/80 cursor-pointer' : 'border-slate-700 text-emerald-400'} font-mono text-xs font-bold" />
+            </td>
+            <td class="py-2.5 px-2 font-mono text-xs ${locked ? 'text-slate-500' : (margin !== null ? 'text-emerald-400' : 'text-slate-500')}">
+              ${locked ? '🔒 PIN' : (margin !== null ? '+' + fmtSLSH(margin) : 'Qiime la\'aan')}
+            </td>
+            <td class="py-2.5 px-2 text-right">
+              <button type="button" onclick="quickRestock('${p.id}', ${p.packSize || 24})"
+                class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-[11px] font-semibold text-emerald-300 transition">
+                +${p.packSize || 24} PC
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const calcSelect = document.getElementById('calcProdSelect');
+      const currentVal = calcSelect.value;
+      calcSelect.innerHTML = appState.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      if (currentVal && appState.products.some(p => p.id === currentVal)) {
+        calcSelect.value = currentVal;
+      }
+    }
+
+    function editProductField(id, field, rawVal) {
+      requireAdminAuth(() => {
+        const prod = appState.products.find(p => p.id === id);
+        if (!prod) return;
+        const val = Math.max(0, Number(rawVal) || 0);
+        prod[field] = val;
+        saveAppState();
+        renderAll();
+        showToast(`"${prod.name}" waa la cusboonaysiiyay.`, 'success');
+      });
+    }
+
+    function quickRestock(id, addUnits) {
+      requireAdminAuth(() => {
+        const prod = appState.products.find(p => p.id === id);
+        if (!prod) return;
+        prod.stock += addUnits;
+        saveAppState();
+        renderAll();
+        showToast(`+${addUnits} PC ayaa lagu daray "${prod.name}".`, 'success');
+      });
+    }
+
+    function addNewProduct() {
+      requireAdminAuth(() => {
+        const name = document.getElementById('newProdName').value.trim();
+        const category = document.getElementById('newProdCat').value;
+        const stock = Math.max(0, parseInt(document.getElementById('newProdStock').value, 10) || 0);
+        const costSLSH = Math.max(0, Number(document.getElementById('newProdCost').value) || 0);
+        const sellSLSH = Math.max(0, Number(document.getElementById('newProdSell').value) || 0);
+
+        if (!name || sellSLSH <= 0) {
+          showToast('Fadlan geli magaca alaabta iyo qiimaha iibka!', 'error');
+          return;
+        }
+
+        const newProd = {
+          id: 'p_' + Date.now(),
+          name,
+          category,
+          stock,
+          costSLSH,
+          sellSLSH,
+          packSize: category === 'Sigaar & Tubako' ? 20 : 24,
+          packLabel: category === 'Sigaar & Tubako' ? 'Baket' : 'Kees'
+        };
+
+        appState.products.push(newProd);
+        saveAppState();
+
+        document.getElementById('newProdName').value = '';
+        document.getElementById('newProdStock').value = '';
+        document.getElementById('newProdCost').value = '';
+        document.getElementById('newProdSell').value = '';
+
+        renderAll();
+        showToast(`"${name}" waa lagu daray bakhaarka Daaroole!`, 'success');
+      });
+    }
+
+    // Cost Calculator Logic
+    function updateCalcPreview() {
+      const curr = document.getElementById('calcCurrencyType').value;
+      const total = Number(document.getElementById('calcTotalPrice').value) || 0;
+      const units = Math.max(1, Number(document.getElementById('calcTotalUnits').value) || 1);
+      const fx = Number(appState.fxRate) || DEFAULT_FX;
+
+      const unitSLSH = curr === 'USD' ? Math.round((total * fx) / units) : Math.round(total / units);
+      document.getElementById('calcPreviewText').textContent = `1 PC = ${fmtSLSH(unitSLSH)}`;
+      return unitSLSH;
+    }
+
+    ['calcCurrencyType', 'calcTotalPrice', 'calcTotalUnits'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCalcPreview);
+    });
+
+    function applyCalculatedCost() {
+      requireAdminAuth(() => {
+        const prodId = document.getElementById('calcProdSelect').value;
+        const unitSLSH = updateCalcPreview();
+        if (unitSLSH <= 0) {
+          showToast('Fadlan geli qiime sax ah!', 'warning');
+          return;
+        }
+        const prod = appState.products.find(p => p.id === prodId);
+        if (!prod) return;
+        prod.costSLSH = unitSLSH;
+        saveAppState();
+        renderAll();
+        showToast(`${prod.name}: Qiimaha 1 PC = ${fmtSLSH(unitSLSH)} waa la kaydiyay!`, 'success');
+      });
+    }
+
+    function openEthiopianModal() {
+      const m = document.getElementById('ethiopianModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeEthiopianModal() {
+      const m = document.getElementById('ethiopianModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function bulkUpdateEthiopianCost() {
+      requireAdminAuth(() => {
+        openEthiopianModal();
+      });
+    }
+    function saveEthiopianBulkCost() {
+      const usd = Number(document.getElementById('ethCaseUsdInput').value);
+      if (!usd || usd <= 0) {
+        showToast('Geli qiimaha keeska ($)', 'error');
+        return;
+      }
+      const fx = Number(appState.fxRate) || DEFAULT_FX;
+      const perPc = Math.round((usd * fx) / 24);
+      const targetIds = ['p3', 'p4', 'p8', 'p14'];
+      appState.products.forEach(p => {
+        if (targetIds.includes(p.id)) p.costSLSH = perPc;
+      });
+      saveAppState();
+      closeEthiopianModal();
+      renderAll();
+      showToast(`Dhammaan Ethiopian & Power: 1 PC = ${fmtSLSH(perPc)}!`, 'success');
+    }
+
+    // ==================== DEBTS TRACKER ====================
+    function renderDebtsView() {
+      const grid = document.getElementById('debtsCardsGrid');
+      const allDebts = appState.sales.filter(s => s.payMethod === 'Deyn');
+      const filtered = allDebts.filter(s => uiState.debtFilter === 'UNPAID' ? !s.paid : s.paid);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-panel rounded-2xl p-8 text-center text-xs text-slate-400">
+            ${uiState.debtFilter === 'UNPAID' ? 'Ma jirto wax deyn ah oo maqan hadda.' : 'Wali ma jirto deyn la bixiyay.'}
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => {
+        const dt = new Date(d.date).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const itemsSummary = d.lines.map(l => `${l.qty}× ${l.name}`).join(', ');
+        return `
+          <div class="glass-panel rounded-2xl p-4 border-l-4 ${d.paid ? 'border-l-emerald-500' : 'border-l-rose-500'} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-white">${d.customer}</h4>
+                  <span class="text-[11px] text-slate-400">${d.id} • ${dt}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d.paid ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
+                  ${d.paid ? 'La Bixiyay' : 'Deyn Maqan'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2.5 bg-slate-950/80 p-2 rounded-xl border border-slate-800">${itemsSummary}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+              <div>
+                <div class="font-mono text-sm font-extrabold ${d.paid ? 'text-emerald-400' : 'text-rose-400'}">${fmtSLSH(d.totalSLSH)}</div>
+                <div class="font-mono text-[10px] text-slate-400">${fmtUSD(d.totalSLSH)} USD</div>
+              </div>
+              ${!d.paid ? `
+                <button type="button" onclick="markDebtPaid('${d.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">
+                  Bixiyay (Mark Paid)
+                </button>
+              ` : `
+                <button type="button" onclick="openReceiptModal('${d.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+                  Rasiid
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markDebtPaid(saleId) {
+      const sale = appState.sales.find(s => s.id === saleId);
+      if (!sale) return;
+      sale.paid = true;
+      sale.paidDate = new Date().toISOString();
+      saveAppState();
+      renderAll();
+      showToast(`Deyntii "${sale.customer}" waa la diiwaangeliyay in la bixiyay!`, 'success');
+    }
+
+    // ==================== REPORTS, CSV & JSON BACKUP ====================
+    function renderReportsView() {
+      const sumByPay = (method) => appState.sales.filter(s => s.payMethod === method).reduce((a, b) => a + b.totalSLSH, 0);
+
+      document.getElementById('repZaad').textContent = fmtSLSH(sumByPay('Zaad'));
+      document.getElementById('repEdahab').textContent = fmtSLSH(sumByPay('eDahab'));
+      document.getElementById('repKaash').textContent = fmtSLSH(sumByPay('Kaash'));
+      document.getElementById('repDeyn').textContent = fmtSLSH(sumByPay('Deyn'));
+
+      let retailVal = 0;
+      let knownCostVal = 0;
+      let expectedProf = 0;
+
+      for (const p of appState.products) {
+        const lineRet = p.stock * p.sellSLSH;
+        retailVal += lineRet;
+        if (p.costSLSH > 0) {
+          knownCostVal += p.stock * p.costSLSH;
+          expectedProf += p.stock * (p.sellSLSH - p.costSLSH);
+        }
+      }
+
+      document.getElementById('repStockRetailVal').textContent = fmtSLSH(retailVal);
+      document.getElementById('repStockCostVal').textContent = uiState.isAdminUnlocked ? fmtSLSH(knownCostVal) : '🔒 Admin PIN';
+      document.getElementById('repExpectedProfit').textContent = uiState.isAdminUnlocked ? ('+' + fmtSLSH(expectedProf)) : '🔒 Admin PIN';
+    }
+
+    function exportSalesCSV() {
+      if (appState.sales.length === 0) {
+        showToast('Wali ma jiro wax iib ah oo la soo dejiyo.', 'warning');
+        return;
+      }
+      const headers = ['ID', 'Nooca', 'Taariikhda', 'Macmiilka', 'Habka_Lacagta', 'Xaaladda', 'Xabbooyinka_PC', 'Wadarta_SLSH', 'Faaidada_SLSH', 'Alaabta'];
+      const rows = appState.sales.map(s => [
+        s.id,
+        s.type === 'JML' ? 'Jumlad' : 'Tafaariiq',
+        new Date(s.date).toISOString(),
+        `"${(s.customer || '').replace(/"/g, '""')}"`,
+        s.payMethod,
+        s.paid ? 'La Bixiyay' : 'Deyn Maqan',
+        s.totalPcs,
+        s.totalSLSH,
+        s.profitSLSH,
+        `"${s.lines.map(l => `${l.qty}x ${l.name}`).join('; ')}"`
+      ]);
+
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daaroole_shopping_sales_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Diiwaanka Excel/CSV waa la soo degay!', 'success');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daaroole_shopping_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Nuqulka kaydka (JSON) waa la soo degay!', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      requireAdminAuth(() => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const imported = JSON.parse(e.target.result);
+            if (imported && Array.isArray(imported.products)) {
+              appState = imported;
+              if (!appState.adminPin) appState.adminPin = DEFAULT_PIN;
+              saveAppState();
+              renderAll();
+              showToast('Xogtii kaydka si guul leh ayaa loo soo celiyay!', 'success');
+            } else {
+              showToast('Faylkani maaha nuqul kayd ah oo sax ah.', 'error');
+            }
+          } catch (err) {
+            showToast('Cilad ayaa ku jirta faylka JSON.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+      event.target.value = '';
+    }
+
+    // ==================== MODALS & GLOBAL RENDER ====================
+    function openAppInstallGuide() {
+      const m = document.getElementById('appGuideModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeAppInstallGuide() {
+      const m = document.getElementById('appGuideModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openResetConfirmModal() {
+      requireAdminAuth(() => {
+        const m = document.getElementById('resetModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+    }
+    function closeResetConfirmModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function confirmResetStore() {
+      const currentPin = appState.adminPin || DEFAULT_PIN;
+      appState = {
+        fxRate: DEFAULT_FX,
+        products: cloneSeedProducts(),
+        sales: [],
+        nextSeq: 1001,
+        adminPin: currentPin
+      };
+      uiState.cart = [];
+      saveAppState();
+      closeResetConfirmModal();
+      renderAll();
+      showToast('Xogta bilowga (17 nooc / 873 PC) waa la soo celiyay!', 'success');
+    }
+
+    function renderSalesLedgerAndKPIs() {
+      const totalStock = appState.products.reduce((s, p) => s + p.stock, 0);
+      document.getElementById('headerTotalStock').textContent = totalStock.toLocaleString();
+      document.getElementById('homeStatTotalStock').textContent = `${totalStock.toLocaleString()} PC`;
+      document.getElementById('globalFxInput').value = appState.fxRate;
+
+      const tafSales = appState.sales.filter(s => s.type === 'TAF');
+      const jmlSales = appState.sales.filter(s => s.type === 'JML');
+      const unpaidDebts = appState.sales.filter(s => s.payMethod === 'Deyn' && !s.paid);
+
+      const tafTotal = tafSales.reduce((a, b) => a + b.totalSLSH, 0);
+      const jmlTotal = jmlSales.reduce((a, b) => a + b.totalSLSH, 0);
+      const totalProfit = appState.sales.reduce((a, b) => a + (b.profitSLSH || 0), 0);
+      const unpaidTotal = unpaidDebts.reduce((a, b) => a + b.totalSLSH, 0);
+
+      // Home Dashboard KPIs
+      document.getElementById('homeStatTaf').textContent = fmtSLSH(tafTotal);
+      document.getElementById('homeStatJml').textContent = fmtSLSH(jmlTotal);
+      document.getElementById('homeStatDebts').textContent = fmtSLSH(unpaidTotal);
+      document.getElementById('homeStatDebtCount').textContent = `${unpaidDebts.length} macmiil`;
+
+      // POS KPIs
+      document.getElementById('posStatTaf').textContent = fmtSLSH(tafTotal);
+      document.getElementById('posStatTafCount').textContent = `${tafSales.length} iib (Label toos ah)`;
+      document.getElementById('posStatJml').textContent = fmtSLSH(jmlTotal);
+      document.getElementById('posStatJmlCount').textContent = `${jmlSales.length} rasiid rasmi ah`;
+      document.getElementById('posStatProfit').textContent = uiState.isAdminUnlocked ? ('+' + fmtSLSH(totalProfit)) : '••••••';
+      document.getElementById('posStatDebts').textContent = fmtSLSH(unpaidTotal);
+      document.getElementById('posStatDebtCount').textContent = `${unpaidDebts.length} macmiil oo aan bixin`;
+
+      // Debt badges
+      const navBadge = document.getElementById('navDebtBadge');
+      const mobDot = document.getElementById('mobDebtDot');
+      if (unpaidDebts.length > 0) {
+        navBadge.textContent = unpaidDebts.length;
+        navBadge.classList.remove('hidden');
+        mobDot.classList.remove('hidden');
+      } else {
+        navBadge.classList.add('hidden');
+        mobDot.classList.add('hidden');
+      }
+
+      // Render Ledger Table
+      const tbody = document.getElementById('salesLedgerBody');
+      const rows = appState.sales.filter(s => uiState.ledgerFilter === 'ALL' || s.type === uiState.ledgerFilter);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-500">Wali wax iib ah laguma diiwaangelin qaybtan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.slice(0, 40).map(s => {
+        const dt = new Date(s.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const itemsStr = s.lines.map(l => `${l.qty}× ${l.name}`).join(', ');
+        const badge = s.type === 'JML'
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 whitespace-nowrap">Jumlad (${s.totalPcs} PC)</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 whitespace-nowrap">Label Taf (${s.totalPcs} PC)</span>`;
+
+        const payChip = !s.paid
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400">Deyn Maqan</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400">${s.payMethod}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-2">${badge}</td>
+            <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${dt}</td>
+            <td class="py-2.5 px-2 font-semibold text-white">${s.customer}</td>
+            <td class="py-2.5 px-2 text-slate-300 max-w-[180px] truncate" title="${itemsStr}">${itemsStr}</td>
+            <td class="py-2.5 px-2">${payChip}</td>
+            <td class="py-2.5 px-2 font-mono font-bold text-white whitespace-nowrap">${fmtSLSH(s.totalSLSH)}</td>
+            <td class="py-2.5 px-2 font-mono text-emerald-400 whitespace-nowrap">${uiState.isAdminUnlocked ? ('+' + fmtSLSH(s.profitSLSH)) : '🔒'}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="openReceiptModal('${s.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200">Rasiid</button>
+              <button type="button" onclick="voidSaleRecord('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-[11px] text-rose-400">Tirtir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      updateSecurityUI();
+      renderCategoryDashboard();
+      renderSalesLedgerAndKPIs();
+      renderPosCatalog();
+      renderCart();
+      renderInventoryTable();
+      renderDebtsView();
+      renderReportsView();
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('globalFxInput').addEventListener('change', (e) => {
+      const val = Number(e.target.value);
+      appState.fxRate = val > 0 ? val : DEFAULT_FX;
+      saveAppState();
+      renderAll();
+      showToast(`Sarrifka cusub: $1 = ${appState.fxRate.toLocaleString()} SLSH`, 'info');
+    });
+
+    document.querySelectorAll('.pos-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.posCategory = btn.dataset.cat;
+        syncPosCategoryButtons();
+        renderPosCatalog();
+      });
+    });
+
+    document.getElementById('posSearchInput').addEventListener('input', (e) => {
+      uiState.posSearch = e.target.value;
+      renderPosCatalog();
+    });
+
+    document.querySelectorAll('.sale-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.saleMode = btn.dataset.mode;
+        document.querySelectorAll('.sale-mode-btn').forEach(b => {
+          b.className = 'sale-mode-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-600 transition';
+        });
+        btn.className = 'sale-mode-btn py-2 px-2 rounded-xl text-[11px] font-bold bg-cyan-600 text-white border border-cyan-500 transition';
+        updateCartTotals();
+      });
+    });
+
+    document.getElementById('posDiscountInput').addEventListener('input', updateCartTotals);
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      uiState.cart = [];
+      renderCart();
+    });
+
+    document.querySelectorAll('.ledger-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.ledgerFilter = btn.dataset.lfilter;
+        document.querySelectorAll('.ledger-pill').forEach(b => {
+          b.className = 'ledger-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        });
+        btn.className = 'ledger-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition';
+        renderSalesLedgerAndKPIs();
+      });
+    });
+
+    document.querySelectorAll('.debt-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.debtFilter = btn.dataset.dfilter;
+        document.querySelectorAll('.debt-filter-btn').forEach(b => {
+          b.className = 'debt-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        });
+        btn.className = btn.dataset.dfilter === 'UNPAID'
+          ? 'debt-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white transition'
+          : 'debt-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition';
+        renderDebtsView();
+      });
+    });
+
+    document.getElementById('invSearchInput').addEventListener('input', renderInventoryTable);
+
+    // Boot App & Auto-advance Splash after 2.6s (or instant on button click)
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      setTimeout(() => {
+        dismissSplash();
+      }, 2600);
+    });
+  </script>
+</body>
+</html>
